@@ -76,7 +76,7 @@ using(var db=new Registry()){
 }
 app.Use(async(ctx,next)=>{
     ctx.Response.Headers["X-Content-Type-Options"]="nosniff";
-    ctx.Response.Headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+    ctx.Response.Headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
     await next();
 });
 app.UseDefaultFiles();
