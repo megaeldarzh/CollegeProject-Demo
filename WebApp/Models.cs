@@ -17,6 +17,11 @@ class Executors : DirectoryDb {}
 record AuditEvent(int Id,DateTime At,string Actor,string Action,string Target);
 class Registry : DbContext
 {
+    public DbSet<Allocation> Allocations=>Set<Allocation>();
+    public DbSet<Finding> Findings=>Set<Finding>();
+    public DbSet<ProjectInfo> Projects=>Set<ProjectInfo>();
+    public DbSet<Category> Categories=>Set<Category>();
+    public DbSet<Seen> Receipts=>Set<Seen>();
     public DbSet<AuditEvent> Audit => Set<AuditEvent>();
     public void Record(string actor,string action,string target) =>
         Audit.Add(new AuditEvent(0,DateTime.UtcNow,actor,action,target));
@@ -31,6 +36,17 @@ class Registry : DbContext
     public DbSet<Message> Messages => Set<Message>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<Allocation>().HasOne<Request>().WithMany().HasForeignKey(x=>x.RequestId);
+        b.Entity<Finding>().HasOne<Allocation>().WithMany().HasForeignKey(x=>x.AllocationId);
+        b.Entity<Finding>().HasOne<Document>().WithMany().HasForeignKey(x=>x.DocumentId);
+        b.Entity<Finding>().HasOne<Finding>().WithMany().HasForeignKey(x=>x.Parent);
+        b.Entity<ProjectInfo>().HasOne<Request>().WithMany().HasForeignKey(x=>x.RequestId);
+        b.Entity<Category>().HasOne<Ticket>().WithMany().HasForeignKey(x=>x.TicketId);
+        b.Entity<Seen>().HasIndex(x=>new{x.Actor,x.Room}).IsUnique();
+        b.Entity<Document>().HasOne<Request>().WithMany().HasForeignKey(x=>x.RequestId);
+        b.Entity<Signature>().HasOne<Document>().WithMany().HasForeignKey(x=>x.DocumentId);
+        b.Entity<DocumentInfo>().HasOne<Document>().WithMany().HasForeignKey(x=>x.DocumentId);
+        b.Entity<Transition>().HasOne<Request>().WithMany().HasForeignKey(x=>x.RequestId);
         b.Entity<Request>().HasIndex(x=>x.Number).IsUnique();
         b.Entity<Document>().HasIndex(x=>new{x.RequestId,x.Kind,x.Version}).IsUnique();
         b.Entity<Signature>().HasIndex(x=>new{x.DocumentId,x.Actor}).IsUnique();
