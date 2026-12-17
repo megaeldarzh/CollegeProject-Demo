@@ -4,7 +4,7 @@ using System.Text;
 
 record Card(string Id,string Role,string Name,string Tax,string Representative,string Details)
 {
-    public string Certificate => $"{(Representative==""?"ИИН":"БИН")} {Tax} · {Name} {Representative}";
+    public string Certificate => Role=="Эксперт" ? Name : $"{(Representative==""?"ИИН":"БИН")} {Tax} · {Name} {Representative}";
 }
 abstract class DirectoryDb : DbContext
 {

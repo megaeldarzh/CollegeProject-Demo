@@ -4,7 +4,7 @@ let data,me,room='h',key=0,q='',status=''
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 // SQLite возвращает сохранённое UTC-время без суффикса часового пояса.
 const date=x=>new Date(/Z$|[+-]\d\d:\d\d$/.test(x)?x:x+'Z').toLocaleString('ru-RU')
-const demo='Учебная эмуляция ЭЦП для физических и юридических лиц. НУЦ РК и NCALayer не подключены. Подпись не имеет юридической силы.'
+const demo='Имена музыкантов — учебные псевдонимы. Учебная эмуляция ЭЦП для физических и юридических лиц. НУЦ РК и NCALayer не подключены. Подпись не имеет юридической силы.'
 const person=id=>data.profiles.find(p=>p.id===id)||{name:'Техподдержка',role:'support'}
 const who=id=>esc(person(id).name)
 const input=(name,label)=>`<input required name="${name}" placeholder="${label}" aria-label="${label}">`
@@ -158,7 +158,7 @@ function list(){
 }
 function card(id){
  const c=data.cards.find(x=>x.id===id)
- return `<section><small>${c.role}</small><b>${esc(c.name)}</b><br>${c.representative?'БИН':'ИИН'} ${esc(c.tax)}
+ return `<section><small>${c.role}</small><b>${esc(c.name)}</b><br>${c.role==='Эксперт'?'Код организации ·':c.representative?'БИН':'ИИН'} ${esc(c.tax)}
  ${c.representative?'<br>Представитель — '+esc(c.representative):''}<hr><small>Реквизиты</small>${esc(c.details)}</section>`
 }
 function detail(){

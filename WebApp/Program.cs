@@ -28,24 +28,39 @@ void Seed(DirectoryDb db,params Card[] entries)
 {
     using(db){
         db.Database.EnsureCreated();
-        foreach(var entry in entries)
-            if(!db.Profiles.Any(p=>p.Id==entry.Id||p.Tax==entry.Tax))db.Profiles.Add(entry);
+        foreach(var entry in entries){
+            var existing=db.Profiles.Find(entry.Id);
+            if(existing==null){
+                if(!db.Profiles.Any(p=>p.Tax==entry.Tax))db.Profiles.Add(entry);
+                continue;
+            }
+            // Обновляем только исходные демо-карточки, сохраняя их идентификаторы.
+            var original=entry.Id switch {
+                "c1"=>entry with {Name="Алия Садыкова"},
+                "c2"=>entry with {Representative="Директор Д. Ким"},
+                "e1"=>entry with {Representative="Представитель А. Омаров"},
+                "e2"=>entry with {Name="Илья Волков"},
+                "e3"=>entry with {Representative="М. Ермек"},
+                _=>null
+            };
+            if(existing==original)db.Entry(existing).CurrentValues.SetValues(entry);
+        }
         db.SaveChanges();
         db.Database.ExecuteSqlRaw("CREATE UNIQUE INDEX IF NOT EXISTS IX_Profiles_Tax ON Profiles(Tax)");
         foreach(var c in db.Profiles) cards[c.Id]=c;
     }
 }
 Seed(new Customers(),
-    new("c1","Заказчик","Алия Садыкова","900101400001","","Алматы · KZ-DEMO-01"),
-    new("c2","Заказчик","ТОО Орбита","230100000002","Директор Д. Ким","Астана · KZ-DEMO-02"));
+    new("c1","Заказчик","Дэйв Мастейн","900101400001","","Алматы · KZ-DEMO-01"),
+    new("c2","Заказчик","ТОО Орбита","230100000002","Ингви Мальмстин","Астана · KZ-DEMO-02"));
 Seed(new Executors(),
-    new("e1","Исполнитель","ТОО Эксперт","220100000003","Представитель А. Омаров","Алматы · KZ-DEMO-03"),
-    new Card("e3","Исполнитель","ТОО Контур Проект","240240000012","М. Ермек","Караганда · DEMO"),
-    new("e2","Исполнитель","Илья Волков","890202300004","","Астана · KZ-DEMO-04"));
+    new("e1","Исполнитель","ТОО Эксперт","220100000003","Роб Хэлфорд","Алматы · KZ-DEMO-03"),
+    new Card("e3","Исполнитель","ТОО Контур Проект","240240000012","Тони Макалпин","Караганда · DEMO"),
+    new("e2","Исполнитель","Джеймс Хэтфилд","890202300004","","Астана · KZ-DEMO-04"));
 void Staff(Card org){
-    foreach(var (code,person) in new[]{("ar","Дана Асанова"),("kr","Арман Нуров")}){
+    foreach(var (code,person) in new[]{("ar","Джейсон Беккер"),("kr","Марти Фридман")}){
         var uid=org.Id+"/"+code;
-        cards[uid]=new(uid,"Эксперт",person+" · "+org.Name,org.Tax,person,org.Name);
+        cards[uid]=new(uid,"Эксперт",person+" · "+org.Name,org.Tax,"",org.Name);
     }
 }
 foreach(var org in cards.Values.Where(c=>c.Role=="Исполнитель"))Staff(org);
